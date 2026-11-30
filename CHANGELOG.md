@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.333
+
+- **Breaking:** Changed the `mcpServersDelivery` default to `'initialize'`: apps that start their own Claude Code older than 2.1.326 with stdio, HTTP or SSE `mcpServers` must update it or set `'argv'`
+- Added `description` to `tool_progress` heartbeat messages of Bash, PowerShell, Agent and Monitor calls, so a host that connects mid-call can say what is running
+- Added optional `gitOperation.pr.changed` to Bash and PowerShell results: `false` when gh reported that it had nothing to do
+- Fixed `getSubagentMessages()` dropping tool calls and results when a subagent ran several tools in parallel
+- Fixed `getSessionMessages` hanging forever on transcripts over 2 GiB, and `getSubagentMessages` and `forkSession` on Bun
+- Fixed hosts not being told when some permission rules in their answer could not be saved to their settings file
+- Updated to parity with Claude Code v2.1.333
+
 ## 0.3.332
 
 - Added `tool_result_meta[].rewritten_by_plugin`, set when a mod's `session.append` hook changed a tool result
