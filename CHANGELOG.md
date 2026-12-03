@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.336
+
+- Added `config` to `PermissionDecisionClassification`, so a host can report a permission answer that it made without asking anyone
+- Fixed SDK-hosted Remote Control sessions losing messages and tool results when an upload was rejected: it is now sent again in smaller parts, leaving out oversized content
+- Fixed `query()` throwing only an exit code, without the error's text, when a background agent reported back after a failed turn
+- Updated to parity with Claude Code v2.1.336
+
 ## 0.3.335
 
 - Added the `Interrupt` hook event and `InterruptHookInput` type
