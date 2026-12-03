@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.335
+
+- Added the `Interrupt` hook event and `InterruptHookInput` type
+- Added `utilization_precise` to the `get_usage` response's rate-limit windows and `model_scoped` rows: the same percentage to one decimal place, when the server sends it
+- Changed the Agent tool's `tool_use_result` so `content` no longer opens with the list of tools a subagent called
+- Changed Read's PDF page results: read the images from `tool_result`, or in a `PostToolUse` hook the call waits for, not from `file.outputDir` afterwards
+- Updated to parity with Claude Code v2.1.335
+
 ## 0.3.334
 
 - Added `duration_ms` to `task_notification` for shell commands: how long the command ran
