@@ -39,7 +39,8 @@ export class S3SessionStore implements SessionStore {
   constructor(options: S3SessionStoreOptions) {
     this.bucket = options.bucket
     // Normalize: non-empty prefix always ends in exactly one '/'; empty stays empty.
-    this.prefix = options.prefix ? options.prefix.replace(/\/+$/, '') + '/' : ''
+    const trimmed = options.prefix?.replace(/\/+$/, '') ?? ''
+    this.prefix = trimmed ? `${trimmed}/` : ''
     this.client = options.client
   }
 
@@ -215,7 +216,7 @@ export class S3SessionStore implements SessionStore {
     const prefix = this.keyPrefix(key)
     // Match InMemorySessionStore: whole-session delete cascades into subpaths;
     // delete({subpath:'a'}) is exact-key only (must NOT touch 'a/b').
-    const directOnly = key.subpath !== undefined
+    const directOnly = Boolean(key.subpath)
     let continuationToken: string | undefined
 
     do {

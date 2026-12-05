@@ -22,4 +22,24 @@ describe('PostgresSessionStore (adapter-specific, no DB)', () => {
         }),
     ).not.toThrow()
   })
+
+  test('listSubkeys filters traversal segments', async () => {
+    const pool = {
+      async query() {
+        return {
+          rows: [
+            { subpath: 'subagents/a' },
+            { subpath: '../evil' },
+            { subpath: '.' },
+            { subpath: 'a//b' },
+            { subpath: '' },
+          ],
+        }
+      },
+    } as unknown as Pool
+    const store = new PostgresSessionStore({ pool })
+    expect(
+      await store.listSubkeys({ projectKey: 'p', sessionId: 's' }),
+    ).toEqual(['subagents/a'])
+  })
 })
