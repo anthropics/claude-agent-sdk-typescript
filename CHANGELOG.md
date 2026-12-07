@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.339
+
+- Added the `askWhenAutoModeCannotCheck` option: where auto mode's safety check isn't available, actions go to `canUseTool` instead of being refused. Set it only if a person answers
+- Fixed a reply's partly streamed text being lost when the connection broke off and no retry finished it; the text is now kept as an assistant message marked `aborted: true`
+- Fixed apps started inside a local Desktop Code session waiting on a background status request after each turn
+- Removed the unused `ClaudeDesignInput` and `ClaudeDesignOutput` types from `sdk-tools.d.ts`
+- Updated to parity with Claude Code v2.1.339
+
+## 0.3.338
+
+- Updated to parity with Claude Code v2.1.338
+
 ## 0.3.337
 
 - Added `reason: "unfinished_at_resume"` and `task_type` to the `task_notification` message that closes a task left unfinished by an earlier process
