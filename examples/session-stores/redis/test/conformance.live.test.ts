@@ -5,7 +5,7 @@
  *   docker run -d -p 6379:6379 redis:7-alpine
  *   SESSION_STORE_REDIS_URL=redis://localhost:6379/0 bun test test/conformance.live.test.ts
  */
-import { afterAll, describe } from 'bun:test'
+import { afterAll, describe, test } from 'bun:test'
 import Redis from 'ioredis'
 import { RedisSessionStore } from '../src/RedisSessionStore.ts'
 import { runSessionStoreConformance } from '../../shared/conformance.ts'
@@ -19,6 +19,7 @@ describe.skipIf(!url)('RedisSessionStore (live conformance)', () => {
 
   runSessionStoreConformance(
     () => new RedisSessionStore({ client, prefix: `${root}:${n++}` }),
+    { test },
   )
 
   afterAll(async () => {
