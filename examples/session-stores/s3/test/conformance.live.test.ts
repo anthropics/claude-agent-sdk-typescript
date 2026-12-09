@@ -3,7 +3,7 @@
  * Skips automatically unless SESSION_STORE_S3_ENDPOINT and
  * SESSION_STORE_S3_BUCKET are set. See ../demo.ts for MinIO setup.
  */
-import { afterAll, describe } from 'bun:test'
+import { afterAll, describe, test } from 'bun:test'
 import { S3Client } from '@aws-sdk/client-s3'
 import { S3SessionStore } from '../src/S3SessionStore.ts'
 import { runSessionStoreConformance } from '../../shared/conformance.ts'
@@ -35,6 +35,7 @@ describe.skipIf(!enabled)('S3SessionStore (live conformance)', () => {
         prefix: `${root}/${n++}`,
         client,
       }),
+    { test },
   )
 
   afterAll(async () => {
