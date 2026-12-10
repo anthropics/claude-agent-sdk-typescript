@@ -143,7 +143,33 @@ describe('RedisSessionStore (adapter-specific)', () => {
     expect(await store.load(KEY)).toEqual([{ type: 'a' }])
   })
 
-  test.each(['', 'p', 'p:', 'p:::'])(
+  test('listSubkeys filters traversal segments', async () => {
+    const client = makeMockRedis()
+    await client.sadd(
+      't:p:s:__subkeys',
+      'subagents/a',
+      '../evil',
+      '.',
+      'a//b',
+      '',
+    )
+    const store = new RedisSessionStore({ client, prefix: 't' })
+    expect(await store.listSubkeys(KEY)).toEqual(['subagents/a'])
+  })
+
+  test('delete with empty subpath cascades like whole-session delete', async () => {
+    const client = makeMockRedis()
+    const store = new RedisSessionStore({ client, prefix: 't' })
+    await store.append(KEY, [{ type: 'main' }])
+    await store.append({ ...KEY, subpath: 'subagents/a' }, [{ type: 'sub' }])
+    await store.delete({ ...KEY, subpath: '' })
+    expect(await store.load(KEY)).toBeNull()
+    expect(await store.load({ ...KEY, subpath: 'subagents/a' })).toBeNull()
+    expect(await store.listSubkeys(KEY)).toEqual([])
+    expect(await store.listSessions('p')).toEqual([])
+  })
+
+  test.each(['', ':', ':::', 'p', 'p:', 'p:::'])(
     'prefix %j normalizes without :: artifacts',
     async raw => {
       const client = makeMockRedis()
