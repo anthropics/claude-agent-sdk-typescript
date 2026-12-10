@@ -56,10 +56,13 @@ function makeMockClient() {
 
 describe('S3SessionStore (mock conformance)', () => {
   let n = 0
-  runSessionStoreConformance(() => {
-    const { client } = makeMockClient()
-    return new S3SessionStore({ bucket: 'b', prefix: `t${n++}`, client })
-  })
+  runSessionStoreConformance(
+    () => {
+      const { client } = makeMockClient()
+      return new S3SessionStore({ bucket: 'b', prefix: `t${n++}`, client })
+    },
+    { test },
+  )
 })
 
 describe('S3SessionStore (adapter-specific)', () => {

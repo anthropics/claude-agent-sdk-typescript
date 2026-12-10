@@ -19,6 +19,7 @@ describe.skipIf(!url)('RedisSessionStore (live conformance)', () => {
 
   runSessionStoreConformance(
     () => new RedisSessionStore({ client, prefix: `${root}:${n++}` }),
+    { test },
   )
 
   async function createRestrictedClient(

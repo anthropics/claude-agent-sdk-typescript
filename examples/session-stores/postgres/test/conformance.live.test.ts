@@ -25,7 +25,7 @@ describe.skipIf(!url)('PostgresSessionStore (live conformance)', () => {
     return store
   }
 
-  runSessionStoreConformance(freshStore)
+  runSessionStoreConformance(freshStore, { test })
 
   test('ensureSchema is idempotent', async () => {
     const store = await freshStore()

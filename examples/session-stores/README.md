@@ -10,7 +10,7 @@ your project, install the backend client, and wire it into
 These adapters live under `examples/` so the SDK package stays free of
 heavyweight optional dependencies. They are not part of the published
 `@anthropic-ai/claude-agent-sdk` package and are not built or tested by this
-repository's CI. Each adapter passes the 13-contract conformance suite in
+repository's CI. Each adapter passes the 14-contract conformance suite in
 [`shared/conformance.ts`](shared/conformance.ts).
 
 | Adapter | Backend client | Unit tests | Live tests |
@@ -32,7 +32,7 @@ Each adapter is a self-contained package:
   package.json
   tsconfig.json
 shared/
-  conformance.ts                 # 13-contract behavioral suite
+  conformance.ts                 # 14-contract behavioral suite
 ```
 
 ## Running an example
@@ -57,19 +57,27 @@ header for the corresponding `docker run` and env vars.
 
 When you copy an adapter into your project (or write a new one), assert it
 satisfies the protocol's behavioral contracts with the vendored conformance
-harness:
+harness. It works with bun:test, Vitest, Jest, or node:test: pass in your
+runner's `test` function.
 
 ```typescript
-import { describe } from 'bun:test'
+import { describe, test } from 'vitest'
+import { foldSessionSummary } from '@anthropic-ai/claude-agent-sdk'
 import { runSessionStoreConformance } from './conformance.ts'
 
 describe('MyStore', () => {
-  runSessionStoreConformance(async () => new MyStore(/* fresh isolated state */))
+  runSessionStoreConformance(async () => new MyStore(/* fresh isolated state */), {
+    test,
+    foldSessionSummary, // only needed if MyStore implements listSessionSummaries
+  })
 })
 ```
 
 The factory must return a fresh, isolated store on every call (e.g. unique
 table name, key prefix, or bucket prefix).
+
+Checks for optional methods your adapter doesn't implement pass without testing
+anything. None of the example adapters implements `listSessionSummaries`.
 
 ## Production checklist
 

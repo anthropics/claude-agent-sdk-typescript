@@ -135,6 +135,7 @@ describe('RedisSessionStore (mock conformance)', () => {
   let n = 0
   runSessionStoreConformance(
     () => new RedisSessionStore({ client: makeMockRedis(), prefix: `t${n++}` }),
+    { test },
   )
 })
 
