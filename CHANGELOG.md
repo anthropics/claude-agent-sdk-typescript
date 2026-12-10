@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.345
+
+- Added `settingsDelivery: 'initialize'`, which sends inline `settings` and `sandbox` to Claude Code once it has started, and not on its command line; needs Claude Code 2.1.327 or newer
+- Added `@anthropic-ai/claude-agent-sdk/testing` (alpha), which exports `runSessionStoreConformance` for testing a `SessionStore` adapter in any test runner
+- Added optional `model` and `context_window` fields to `BaseHookInput`
+- Added `permissions.webFetchAllowRulesSkipAsk` and `sandbox.allowManagedExcludedCommandsOnly` to the `Settings` type
+- Fixed `setModel()` being ignored for a whole turn when it arrived just as the turn started
+- Fixed the browser SDK's event stream dropping background-task progress that the server sends without storing it
+- Changed tool calls written after `AskUserQuestion` in the same reply: those that have not started get a skipped result once it is answered, and only read-only tools start before
+- Changed the `sandbox` option: an inline `settings` `allowRead` inside the option's `denyRead` no longer applies; list it in the option's `allowRead` instead
+- Deprecated leaving `settingsDelivery` unset: a future release defaults to `'initialize'`; apps on an older Claude Code must update or set `'argv'`
+- Deprecated passing `assistant` or `compact_boundary` messages to a `query()` prompt stream or `streamInput()`: they now warn, and a later release will refuse them. Use `resume` to continue a chat
+- Updated to parity with Claude Code v2.1.345
+
+## 0.3.344
+
+- Updated to parity with Claude Code v2.1.344
+
+## 0.3.343
+
+- Updated to parity with Claude Code v2.1.343
+
+## 0.3.342
+
+- Updated to parity with Claude Code v2.1.342
+
 ## 0.3.341
 
 - Added the `customHeadersHelper` setting: a command that prints HTTP headers as JSON, which are added to model requests and to requests to a Claude apps gateway
