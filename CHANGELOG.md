@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.346
+
+- Added `sandbox.allowNewRepositories` to the `Settings` type: on macOS, it lets sandboxed commands clone or create git repositories in the working directory
+- Added an optional `part` field (`firstCell`, `totalCells`) to the Read tool's notebook output, set when `cells` holds only some of the notebook
+- Added an optional `notText` field to the Read tool's file output, which says why Edit and Write would refuse the file
+- Fixed shell commands with a `timeout` over `BASH_MAX_TIMEOUT_MS` being stopped early after they moved to the background
+- Fixed skills with `context: fork` reporting only success when their agent hit `maxTurns` or wasn't loaded
+- Fixed MCP tools not updating when a server sends `tools/list_changed` without declaring `tools.listChanged`
+- Fixed `sessionStore` resume failing on macOS and Linux once the login expired, and on macOS not finding a Keychain login when `CLAUDE_CONFIG_DIR` is set
+- Fixed `SpareProcess.claim()` failing as busy when another session had sent a message to the `prewarm()` process
+- Changed prompt streams and `Query.streamInput()` to refuse control messages with a `TypeError`, which ends a `query()`; `update_environment_variables` items are skipped with a process warning
+- Changed the `sandbox` option: an inline `settings` `filesystem.disabled: true` no longer applies if the option lists any `credentials.files`; set it in the option instead
+- Changed the order of `supportedCommands()` and of `slash_commands` in the init message: among Claude Code's own commands, the most used, such as `/compact`, now come first
+- Updated to parity with Claude Code v2.1.346
+
 ## 0.3.345
 
 - Added `settingsDelivery: 'initialize'`, which sends inline `settings` and `sandbox` to Claude Code once it has started, and not on its command line; needs Claude Code 2.1.327 or newer
