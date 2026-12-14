@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.347
+
+- Added `skippedForFailedBackup` to the `rewindFiles()` result, also on dry runs: how many files it left alone because a backup had failed
+- Added `task_id` to the `get_task_output` control response, so that clients sharing a session can tell which task a reply is for
+- Added MCP tasks for subagents, and on Bedrock, Vertex and Foundry or with telemetry off, in sessions with `CLAUDE_AUTO_BACKGROUND_TASKS=1` and streaming input
+- Fixed `getSessionMessages()` leaving out a session's later turns after a question or permission prompt that was left unanswered
+- Fixed plugins in the user's `enabledPlugins` settings missing from pre-started sessions when they weren't installed on the machine
+- Fixed `renameSession()` and `tagSession()` on a running session being undone when a large message or tool result followed
+- Fixed a firewall's or proxy's 403 starting with "Failed to authenticate"; `error` is still `authentication_failed`
+- Fixed `/model` not switching back to the session's first model after `setModel()` had changed it
+- Fixed auto mode not seeing a user's message when the app put a note in front of it
+- Fixed slash commands that a mod hides with `command.describe` still being listed in the init message and by `supportedCommands()`
+- Changed (breaking) read-only or `acceptEdits` Bash commands with `$`, brackets, comments, assignments, newlines or non-ASCII letters to go to `canUseTool`; `dontAsk` or no callback denies them
+- Changed `rewindFiles()` to leave a file whose backup failed, and files created since, as they are; both count in `skippedLinks` and not in a dry run's `filesChanged`
+- Changed a claimed `prewarm()` session to deliver messages from other sessions after its first turn begins, not ahead of its prompt
+- Changed the SDK to ignore a last line of Claude Code's output that has no newline; a custom `spawnClaudeCodeProcess` must end every line with one
+- Changed `credential_expires_at` on result messages to also cover an Enterprise Admin Console sign-in: it gives the earlier of that sign-in's end and the login's
+- Changed `/code-review`'s findings list: it no longer says Important or uses emoji. Treat a finding as important unless it's labeled Nit, Pre-existing or Ungraded
+- Updated the `classifierContext` description: the API's own auto mode check doesn't receive it, so send a person's typed words as a user message
+- Removed the `SendFeedbackInput` and `SendFeedbackOutput` types: the `SendFeedback` tool that they described is gone
+- Updated to parity with Claude Code v2.1.347
+
 ## 0.3.346
 
 - Added `sandbox.allowNewRepositories` to the `Settings` type: on macOS, it lets sandboxed commands clone or create git repositories in the working directory
