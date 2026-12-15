@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.348
+
+- Added `attachments` to `UserPromptSubmitHookInput`: the images and documents sent with the prompt, with a file path for each image
+- Added a `usage_limit` field (`rate_limit_type`, `resets_at`) to `SDKAPIRetryMessage`, sent while unattended retry mode (`CLAUDE_CODE_RETRY_WATCHDOG`) waits for a usage limit to reset
+- Fixed `includePartialMessages` sending an interrupted reply's `message_stop` only after the interrupt notice
+- Fixed the `anthropic-user-profile-id` custom header having no effect on Amazon Bedrock: the ID now goes in the request body, for models that accept it
+- Changed auto mode to check an MCP tool that `toolAliases` puts in place of `Bash` in the same way as it checks `Bash`
+- Changed AskUserQuestion answers marked `replied_in_chat` to wait up to 10 seconds for the user's message before Claude responds
+- Updated to parity with Claude Code v2.1.348
+
 ## 0.3.347
 
 - Added `skippedForFailedBackup` to the `rewindFiles()` result, also on dry runs: how many files it left alone because a backup had failed
