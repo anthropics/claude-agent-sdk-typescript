@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.349
+
+- Fixed `setMcpServers()` ending the session or reporting an internal error for a server with an invalid `command`, `args` or remote `url`; that server now gets a clear entry in `errors`
+- Fixed `setMcpServers()` failing to start a stdio MCP server whose config leaves out `args`
+- Fixed `forkSession()` copies losing earlier messages after a very long message
+- Fixed sessions resumed with the `forkSession` option taking over the original session's `/goal` while the original was still open in another process; the copy now leaves the goal with the original
+- Fixed a skill with `context: fork` returning "Skill execution completed" or "Command completed" in place of its last text when a tool call, a hook or an empty reply ended its run
+- Fixed an `interrupt()` made just before `close()` at session start being dropped with `mcpServers`, `settingsDelivery: 'initialize'` or an `onFailure: 'block'` hook
+- Fixed `readMcpResource()` leaving out the `_meta.ui` that a server declares only in `resources/list`
+- Fixed sandboxed Monitor tool commands always needing permission when `sandbox.autoAllowBashIfSandboxed` is on. They now follow Bash's permission rules, and can still ask in a few cases
+- Changed `query()`, `startup()` and `prewarm()` to copy the options a session is sent, such as `mcpServers`, `agents`, settings and tool lists: later changes to those objects are not sent
+- Changed `query()` to start no Claude Code process when `options.abortController` is already aborted; the query fails with the usual `AbortError`
+- Changed a session that the SDK refuses, as when Claude Code is too old, to stop its process at once on macOS and Linux, and to abort `SpawnOptions.signal`
+- Changed sessions with `CLAUDE_CONFIG_DIR` set and `settingSources` without `'user'` to refuse messages from another config directory's sessions, unless `settings` has `crossSessionInbound: 'accept'`
+- Changed a tool call that a `PreToolUse` hook defers to be refused if a non-streamed response, as after a failed stream, holds other calls too; Claude is told to retry it alone
+- Changed commands that start with a long `sleep` to run instead of being blocked, and to move to the background at their timeout instead of being stopped
+- Changed `promptSuggestions` to send fewer suggestions after 8 turns in a row with no action by the user. To get one after each turn, set `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=true`
+- Changed AskUserQuestion answers marked `replied_in_chat`: Claude is told to wait for the user's message, and auto mode ignores the picks made on the card until it arrives
+- Updated to parity with Claude Code v2.1.349
+
 ## 0.3.348
 
 - Added `attachments` to `UserPromptSubmitHookInput`: the images and documents sent with the prompt, with a file path for each image
