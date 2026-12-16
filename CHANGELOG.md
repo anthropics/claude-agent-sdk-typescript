@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.350
+
+- Updated to parity with Claude Code v2.1.350
+
 ## 0.3.349
 
 - Fixed `setMcpServers()` ending the session or reporting an internal error for a server with an invalid `command`, `args` or remote `url`; that server now gets a clear entry in `errors`
