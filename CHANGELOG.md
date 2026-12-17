@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.352
+
+- Added `code: 'SESSION_NOT_FOUND'` to the errors that `renameSession()`, `tagSession()` and `deleteSession()` throw for a session that was not found
+- Added `id` to each category in `/context`'s structured usage, so a host can find a row without matching its display name
+- Added fast mode on Claude Models on Google Cloud (Anthropic managed): sessions that pass `fastMode` in `settings` now run fast at the fast mode price; on Fable, only if they start or resume on it
+- Fixed `result` holding only the last text block of Claude's final reply, or nothing when the reply ended in thinking
+- Fixed resumed sessions losing their earlier conversation, for example after an empty message or a background job's report
+- Fixed turns failing with "This model does not support assistant message prefill" when a user message with `content: []` followed a reply; it is now sent as "(no content)", like an empty string
+- Fixed background subagents not resuming after their command or Monitor finished until the main conversation's first turn ended
+- Fixed subagents being told the user refused their tool calls when Claude stopped them with `TaskStop` or the system stopped them, such as when the `maxBudgetUsd` limit was reached
+- Fixed hosts that end the Claude Code process right after its first control response signing the user out when a login token refresh was still in progress
+- Changed `setMcpServers()` to refuse an MCP server whose `type` is empty or null, with a clear error
+- Changed `/code-review`, on Opus 5.5 and Fable below max effort, to look for missed bugs and hide minor findings; `--include-nits` or `--include-pre-existing` shows them
+- Changed `subscriptionType` in the account info to "Claude subscription", instead of "Claude API", for a subscription login whose plan is unknown
+- Updated to parity with Claude Code v2.1.352
+
 ## 0.3.351
 
 - Updated to parity with Claude Code v2.1.351
