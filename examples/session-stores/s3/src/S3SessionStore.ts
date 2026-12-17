@@ -108,7 +108,11 @@ export class S3SessionStore implements SessionStore {
         for (const obj of listResult.Contents) {
           // Guard against S3-compatibles that ignore Delimiter: keep only
           // direct children (part files have no '/' after the prefix).
-          if (obj.Key && !obj.Key.slice(prefix.length).includes('/')) {
+          if (
+            obj.Key &&
+            obj.Key !== prefix &&
+            !obj.Key.slice(prefix.length).includes('/')
+          ) {
             keys.push(obj.Key)
           }
         }
@@ -179,7 +183,8 @@ export class S3SessionStore implements SessionStore {
       )
       if (result.Contents) {
         for (const obj of result.Contents) {
-          if (!obj.Key) {
+          // The S3 console creates a zero-byte object ending in '/' for each folder.
+          if (!obj.Key || obj.Key.endsWith('/')) {
             continue
           }
           // {prefix}{sessionId}/part-{epochMs13}-{rand}.jsonl
@@ -277,7 +282,7 @@ export class S3SessionStore implements SessionStore {
       )
       if (result.Contents) {
         for (const obj of result.Contents) {
-          if (obj.Key) {
+          if (obj.Key && !obj.Key.endsWith('/')) {
             // Extract subpath from key:
             // {prefix}{projectKey}/{sessionId}/{subpath}/part-{epochMs}-{rand}.jsonl
             const rel = obj.Key.slice(prefix.length)

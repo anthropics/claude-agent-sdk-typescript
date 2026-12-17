@@ -36,7 +36,7 @@ function makeMockClient() {
             .filter(
               k => !delimiter || !k.slice(prefix.length).includes(delimiter),
             )
-            .map(Key => ({ Key }))
+            .map(Key => ({ Key, LastModified: new Date(1700000000000) }))
           return { Contents: contents }
         }
         case 'DeleteObjectsCommand': {
@@ -106,6 +106,40 @@ describe('S3SessionStore (adapter-specific)', () => {
     objects.set('p/s/part-0000000000001-000000.jsonl', '{"type":"a"}\n{bad\n')
     const store = new S3SessionStore({ bucket: 'b', client })
     expect(await store.load(KEY)).toEqual([{ type: 'a' }])
+  })
+
+  test('listSessions ignores markers and keeps legacy timestamps', async () => {
+    const { client, objects } = makeMockClient()
+    objects.set('p/', '')
+    objects.set('p/empty/', '')
+    objects.set('p/s/', '')
+    objects.set('p/s/part-0000000000001-000000.jsonl', '{"type":"a"}\n')
+    objects.set('p/legacy/transcript.jsonl', '{"type":"b"}\n')
+    const store = new S3SessionStore({ bucket: 'b', client })
+    const sessions = await store.listSessions('p')
+    expect(sessions).toHaveLength(2)
+    expect(sessions).toContainEqual({ sessionId: 's', mtime: 1 })
+    expect(sessions).toContainEqual({
+      sessionId: 'legacy',
+      mtime: 1700000000000,
+    })
+  })
+
+  test('listSubkeys skips markers but keeps nested transcripts', async () => {
+    const { client, objects } = makeMockClient()
+    objects.set('p/s/subagents/', '')
+    objects.set('p/s/subagents/a/part-0000000000001-000000.jsonl', '{}')
+    const store = new S3SessionStore({ bucket: 'b', client })
+    expect(await store.listSubkeys(KEY)).toEqual(['subagents/a'])
+  })
+
+  test('load skips the folder marker at the requested prefix', async () => {
+    const { client, objects, calls } = makeMockClient()
+    objects.set('p/s/', '')
+    objects.set('p/s/part-0000000000001-000000.jsonl', '{"type":"a"}\n')
+    const store = new S3SessionStore({ bucket: 'b', client })
+    expect(await store.load(KEY)).toEqual([{ type: 'a' }])
+    expect(calls.filter(c => c.name === 'GetObjectCommand')).toHaveLength(1)
   })
 
   test('listSubkeys filters traversal segments', async () => {
