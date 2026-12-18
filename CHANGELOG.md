@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.353
+
+- Added an optional `openBlockers` field to the TaskUpdate tool's `tool_use_result`: with agent teams on, the IDs of unfinished tasks that block the task it assigned or started
+- Added `tool_use_result` to the result of a subagent that another subagent started
+- Fixed `result` being empty when a reply switched to a fallback model partway through
+- Fixed every turn failing with a 400 error when `systemPrompt` or the main agent's `prompt` was only whitespace
+- Fixed MCP tool calls to HTTP servers failing when only the server's notification stream had dropped
+- Fixed `setMcpServers()` leaving an SDK MCP server's old tools after it was removed and added again while servers were still connecting, and an `alwaysLoad` server's tools after it was removed
+- Fixed Claude being told that the user refused its tool calls when a `PreToolUse` callback couldn't run because the app had closed Claude Code's input
+- Fixed a prompt sent after a `PreToolUse` hook deferred a new tool call telling Claude that the result was missing; the call now gets a `tool_result` saying it wasn't run
+- Fixed `SubagentStop` hooks being unable to block a subagent that reports through `SubagentHandback` (up to `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` times); `last_assistant_message` now holds that report
+- Fixed `interrupt()` not ending a running Bash command after a message had interrupted the turn, or an MCP tool call that waits for its server to restart
+- Fixed the `anthropic-user-profile-id` custom header having no effect on Amazon Bedrock for Sonnet 4.5, Opus 4.5 and Opus 4.6
+- Fixed `resolveSettings()` listing project settings that Claude Code ignores as if they were in effect
+- Changed `auto` permission mode to show Claude the block rules from settings and `disallowedTools` patterns, on every provider, so it runs into them less often
+- Updated to parity with Claude Code v2.1.353
+
 ## 0.3.352
 
 - Added `code: 'SESSION_NOT_FOUND'` to the errors that `renameSession()`, `tagSession()` and `deleteSession()` throw for a session that was not found
