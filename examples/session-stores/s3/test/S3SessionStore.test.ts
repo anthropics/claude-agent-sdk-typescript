@@ -116,7 +116,18 @@ describe('S3SessionStore (adapter-specific)', () => {
     expect(await store.listSubkeys(KEY)).toEqual(['subagents/a'])
   })
 
-  test.each(['', 'p', 'p/', 'p///'])(
+  test('delete with empty subpath cascades like whole-session delete', async () => {
+    const { client } = makeMockClient()
+    const store = new S3SessionStore({ bucket: 'b', prefix: 't', client })
+    await store.append(KEY, [{ type: 'main' }])
+    await store.append({ ...KEY, subpath: 'subagents/a' }, [{ type: 'sub' }])
+    await store.delete({ ...KEY, subpath: '' })
+    expect(await store.load(KEY)).toBeNull()
+    expect(await store.load({ ...KEY, subpath: 'subagents/a' })).toBeNull()
+    expect(await store.listSubkeys(KEY)).toEqual([])
+  })
+
+  test.each(['', '/', '///', 'p', 'p/', 'p///'])(
     'prefix %j normalizes without // artifacts',
     async raw => {
       const { client, objects } = makeMockClient()
@@ -124,7 +135,7 @@ describe('S3SessionStore (adapter-specific)', () => {
       await store.append(KEY, [{ type: 'a' }])
       const [k] = [...objects.keys()]
       expect(k.includes('//')).toBe(false)
-      expect(k.startsWith('/')).toBe(raw === '' ? false : false)
+      expect(k.startsWith('/')).toBe(false)
     },
   )
 })

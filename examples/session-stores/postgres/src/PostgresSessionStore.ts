@@ -117,6 +117,12 @@ export class PostgresSessionStore implements SessionStore {
          WHERE project_key = $1 AND session_id = $2 AND subpath IS NOT NULL`,
       [key.projectKey, key.sessionId],
     )
-    return rows.map(r => r.subpath)
+    // Defense-in-depth (parity with S3SessionStore): drop '..'/'.'/'' segments.
+    return rows
+      .map(r => r.subpath)
+      .filter(
+        sp =>
+          !sp.split('/').some(seg => seg === '..' || seg === '.' || seg === ''),
+      )
   }
 }
