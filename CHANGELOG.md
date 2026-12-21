@@ -1,5 +1,139 @@
 # Changelog
 
+## 0.3.353
+
+- Added an optional `openBlockers` field to the TaskUpdate tool's `tool_use_result`: with agent teams on, the IDs of unfinished tasks that block the task it assigned or started
+- Added `tool_use_result` to the result of a subagent that another subagent started
+- Fixed `result` being empty when a reply switched to a fallback model partway through
+- Fixed every turn failing with a 400 error when `systemPrompt` or the main agent's `prompt` was only whitespace
+- Fixed MCP tool calls to HTTP servers failing when only the server's notification stream had dropped
+- Fixed `setMcpServers()` leaving an SDK MCP server's old tools after it was removed and added again while servers were still connecting, and an `alwaysLoad` server's tools after it was removed
+- Fixed Claude being told that the user refused its tool calls when a `PreToolUse` callback couldn't run because the app had closed Claude Code's input
+- Fixed a prompt sent after a `PreToolUse` hook deferred a new tool call telling Claude that the result was missing; the call now gets a `tool_result` saying it wasn't run
+- Fixed `SubagentStop` hooks being unable to block a subagent that reports through `SubagentHandback` (up to `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` times); `last_assistant_message` now holds that report
+- Fixed `interrupt()` not ending a running Bash command after a message had interrupted the turn, or an MCP tool call that waits for its server to restart
+- Fixed the `anthropic-user-profile-id` custom header having no effect on Amazon Bedrock for Sonnet 4.5, Opus 4.5 and Opus 4.6
+- Fixed `resolveSettings()` listing project settings that Claude Code ignores as if they were in effect
+- Changed `auto` permission mode to show Claude the block rules from settings and `disallowedTools` patterns, on every provider, so it runs into them less often
+- Updated to parity with Claude Code v2.1.353
+
+## 0.3.352
+
+- Added `code: 'SESSION_NOT_FOUND'` to the errors that `renameSession()`, `tagSession()` and `deleteSession()` throw for a session that was not found
+- Added `id` to each category in `/context`'s structured usage, so a host can find a row without matching its display name
+- Added fast mode on Claude Models on Google Cloud (Anthropic managed): sessions that pass `fastMode` in `settings` now run fast at the fast mode price; on Fable, only if they start or resume on it
+- Fixed `result` holding only the last text block of Claude's final reply, or nothing when the reply ended in thinking
+- Fixed resumed sessions losing their earlier conversation, for example after an empty message or a background job's report
+- Fixed turns failing with "This model does not support assistant message prefill" when a user message with `content: []` followed a reply; it is now sent as "(no content)", like an empty string
+- Fixed background subagents not resuming after their command or Monitor finished until the main conversation's first turn ended
+- Fixed subagents being told the user refused their tool calls when Claude stopped them with `TaskStop` or the system stopped them, such as when the `maxBudgetUsd` limit was reached
+- Fixed hosts that end the Claude Code process right after its first control response signing the user out when a login token refresh was still in progress
+- Changed `setMcpServers()` to refuse an MCP server whose `type` is empty or null, with a clear error
+- Changed `/code-review`, on Opus 5.5 and Fable below max effort, to look for missed bugs and hide minor findings; `--include-nits` or `--include-pre-existing` shows them
+- Changed `subscriptionType` in the account info to "Claude subscription", instead of "Claude API", for a subscription login whose plan is unknown
+- Updated to parity with Claude Code v2.1.352
+
+## 0.3.351
+
+- Updated to parity with Claude Code v2.1.351
+
+## 0.3.350
+
+- Updated to parity with Claude Code v2.1.350
+
+## 0.3.349
+
+- Fixed `setMcpServers()` ending the session or reporting an internal error for a server with an invalid `command`, `args` or remote `url`; that server now gets a clear entry in `errors`
+- Fixed `setMcpServers()` failing to start a stdio MCP server whose config leaves out `args`
+- Fixed `forkSession()` copies losing earlier messages after a very long message
+- Fixed sessions resumed with the `forkSession` option taking over the original session's `/goal` while the original was still open in another process; the copy now leaves the goal with the original
+- Fixed a skill with `context: fork` returning "Skill execution completed" or "Command completed" in place of its last text when a tool call, a hook or an empty reply ended its run
+- Fixed an `interrupt()` made just before `close()` at session start being dropped with `mcpServers`, `settingsDelivery: 'initialize'` or an `onFailure: 'block'` hook
+- Fixed `readMcpResource()` leaving out the `_meta.ui` that a server declares only in `resources/list`
+- Fixed sandboxed Monitor tool commands always needing permission when `sandbox.autoAllowBashIfSandboxed` is on. They now follow Bash's permission rules, and can still ask in a few cases
+- Changed `query()`, `startup()` and `prewarm()` to copy the options a session is sent, such as `mcpServers`, `agents`, settings and tool lists: later changes to those objects are not sent
+- Changed `query()` to start no Claude Code process when `options.abortController` is already aborted; the query fails with the usual `AbortError`
+- Changed a session that the SDK refuses, as when Claude Code is too old, to stop its process at once on macOS and Linux, and to abort `SpawnOptions.signal`
+- Changed sessions with `CLAUDE_CONFIG_DIR` set and `settingSources` without `'user'` to refuse messages from another config directory's sessions, unless `settings` has `crossSessionInbound: 'accept'`
+- Changed a tool call that a `PreToolUse` hook defers to be refused if a non-streamed response, as after a failed stream, holds other calls too; Claude is told to retry it alone
+- Changed commands that start with a long `sleep` to run instead of being blocked, and to move to the background at their timeout instead of being stopped
+- Changed `promptSuggestions` to send fewer suggestions after 8 turns in a row with no action by the user. To get one after each turn, set `CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION=true`
+- Changed AskUserQuestion answers marked `replied_in_chat`: Claude is told to wait for the user's message, and auto mode ignores the picks made on the card until it arrives
+- Updated to parity with Claude Code v2.1.349
+
+## 0.3.348
+
+- Added `attachments` to `UserPromptSubmitHookInput`: the images and documents sent with the prompt, with a file path for each image
+- Added a `usage_limit` field (`rate_limit_type`, `resets_at`) to `SDKAPIRetryMessage`, sent while unattended retry mode (`CLAUDE_CODE_RETRY_WATCHDOG`) waits for a usage limit to reset
+- Fixed `includePartialMessages` sending an interrupted reply's `message_stop` only after the interrupt notice
+- Fixed the `anthropic-user-profile-id` custom header having no effect on Amazon Bedrock: the ID now goes in the request body, for models that accept it
+- Changed auto mode to check an MCP tool that `toolAliases` puts in place of `Bash` in the same way as it checks `Bash`
+- Changed AskUserQuestion answers marked `replied_in_chat` to wait up to 10 seconds for the user's message before Claude responds
+- Updated to parity with Claude Code v2.1.348
+
+## 0.3.347
+
+- Added `skippedForFailedBackup` to the `rewindFiles()` result, also on dry runs: how many files it left alone because a backup had failed
+- Added `task_id` to the `get_task_output` control response, so that clients sharing a session can tell which task a reply is for
+- Added MCP tasks for subagents, and on Bedrock, Vertex and Foundry or with telemetry off, in sessions with `CLAUDE_AUTO_BACKGROUND_TASKS=1` and streaming input
+- Fixed `getSessionMessages()` leaving out a session's later turns after a question or permission prompt that was left unanswered
+- Fixed plugins in the user's `enabledPlugins` settings missing from pre-started sessions when they weren't installed on the machine
+- Fixed `renameSession()` and `tagSession()` on a running session being undone when a large message or tool result followed
+- Fixed a firewall's or proxy's 403 starting with "Failed to authenticate"; `error` is still `authentication_failed`
+- Fixed `/model` not switching back to the session's first model after `setModel()` had changed it
+- Fixed auto mode not seeing a user's message when the app put a note in front of it
+- Fixed slash commands that a mod hides with `command.describe` still being listed in the init message and by `supportedCommands()`
+- Changed (breaking) read-only or `acceptEdits` Bash commands with `$`, brackets, comments, assignments, newlines or non-ASCII letters to go to `canUseTool`; `dontAsk` or no callback denies them
+- Changed `rewindFiles()` to leave a file whose backup failed, and files created since, as they are; both count in `skippedLinks` and not in a dry run's `filesChanged`
+- Changed a claimed `prewarm()` session to deliver messages from other sessions after its first turn begins, not ahead of its prompt
+- Changed the SDK to ignore a last line of Claude Code's output that has no newline; a custom `spawnClaudeCodeProcess` must end every line with one
+- Changed `credential_expires_at` on result messages to also cover an Enterprise Admin Console sign-in: it gives the earlier of that sign-in's end and the login's
+- Changed `/code-review`'s findings list: it no longer says Important or uses emoji. Treat a finding as important unless it's labeled Nit, Pre-existing or Ungraded
+- Updated the `classifierContext` description: the API's own auto mode check doesn't receive it, so send a person's typed words as a user message
+- Removed the `SendFeedbackInput` and `SendFeedbackOutput` types: the `SendFeedback` tool that they described is gone
+- Updated to parity with Claude Code v2.1.347
+
+## 0.3.346
+
+- Added `sandbox.allowNewRepositories` to the `Settings` type: on macOS, it lets sandboxed commands clone or create git repositories in the working directory
+- Added an optional `part` field (`firstCell`, `totalCells`) to the Read tool's notebook output, set when `cells` holds only some of the notebook
+- Added an optional `notText` field to the Read tool's file output, which says why Edit and Write would refuse the file
+- Fixed shell commands with a `timeout` over `BASH_MAX_TIMEOUT_MS` being stopped early after they moved to the background
+- Fixed skills with `context: fork` reporting only success when their agent hit `maxTurns` or wasn't loaded
+- Fixed MCP tools not updating when a server sends `tools/list_changed` without declaring `tools.listChanged`
+- Fixed `sessionStore` resume failing on macOS and Linux once the login expired, and on macOS not finding a Keychain login when `CLAUDE_CONFIG_DIR` is set
+- Fixed `SpareProcess.claim()` failing as busy when another session had sent a message to the `prewarm()` process
+- Changed prompt streams and `Query.streamInput()` to refuse control messages with a `TypeError`, which ends a `query()`; `update_environment_variables` items are skipped with a process warning
+- Changed the `sandbox` option: an inline `settings` `filesystem.disabled: true` no longer applies if the option lists any `credentials.files`; set it in the option instead
+- Changed the order of `supportedCommands()` and of `slash_commands` in the init message: among Claude Code's own commands, the most used, such as `/compact`, now come first
+- Updated to parity with Claude Code v2.1.346
+
+## 0.3.345
+
+- Added `settingsDelivery: 'initialize'`, which sends inline `settings` and `sandbox` to Claude Code once it has started, and not on its command line; needs Claude Code 2.1.327 or newer
+- Added `@anthropic-ai/claude-agent-sdk/testing` (alpha), which exports `runSessionStoreConformance` for testing a `SessionStore` adapter in any test runner
+- Added optional `model` and `context_window` fields to `BaseHookInput`
+- Added `permissions.webFetchAllowRulesSkipAsk` and `sandbox.allowManagedExcludedCommandsOnly` to the `Settings` type
+- Fixed `setModel()` being ignored for a whole turn when it arrived just as the turn started
+- Fixed the browser SDK's event stream dropping background-task progress that the server sends without storing it
+- Changed tool calls written after `AskUserQuestion` in the same reply: those that have not started get a skipped result once it is answered, and only read-only tools start before
+- Changed the `sandbox` option: an inline `settings` `allowRead` inside the option's `denyRead` no longer applies; list it in the option's `allowRead` instead
+- Deprecated leaving `settingsDelivery` unset: a future release defaults to `'initialize'`; apps on an older Claude Code must update or set `'argv'`
+- Deprecated passing `assistant` or `compact_boundary` messages to a `query()` prompt stream or `streamInput()`: they now warn, and a later release will refuse them. Use `resume` to continue a chat
+- Updated to parity with Claude Code v2.1.345
+
+## 0.3.344
+
+- Updated to parity with Claude Code v2.1.344
+
+## 0.3.343
+
+- Updated to parity with Claude Code v2.1.343
+
+## 0.3.342
+
+- Updated to parity with Claude Code v2.1.342
+
 ## 0.3.341
 
 - Added the `customHeadersHelper` setting: a command that prints HTTP headers as JSON, which are added to model requests and to requests to a Claude apps gateway
