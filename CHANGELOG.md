@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.354
+
+- Added `stoppedByMessage` to Grep and Glob output when a new message stops the search; `timedOut` is now also true for an interrupted search
+- Fixed structured output reporting success when the content filter stopped the reply (regression in 0.3.353)
+- Fixed `query()` ending before a background subagent that had just been woken could report, which lost its answer
+- Fixed `query()` with a string prompt stopping background subagents and workflows after 10 minutes while a scheduled wakeup was pending (queries with `hooks` or SDK MCP servers keep that limit)
+- Fixed `outputFormat` returning no `structured_output` when `agent` names an agent with a `tools` list
+- Fixed `forkSession` dropping skill instructions and the active `/goal` when `upToMessageId` is the output of `/compact`
+- Fixed prompt cache misses caused by a chart hint in the system prompt that came and went between restarts
+- Fixed `promptSuggestions` requesting the previous reply's suggestion again after an interrupted turn
+- Fixed `/fast on` after `setModel()` reporting a model switch but staying on the picked model at standard speed
+- Fixed `@`-mentions and `ultrathink` being ignored in all but the last of several queued messages when one of them was sent as content blocks, for example with an image
+- Reverted letting `SubagentStop` hooks block structured output or read it in `last_assistant_message` (added in 0.3.353); use a `PreToolUse` hook on `StructuredOutput`
+- Changed sessions on Google Cloud's Agent Platform that pass `fastMode` in `settings` to run fast on Opus 5.6, the new default, and bill at the fast mode price
+- Changed `persistSession: false` to remove a background task's `output_file` when the Claude Code process exits normally; read the file before the session ends
+- Updated to parity with Claude Code v2.1.354
+
 ## 0.3.353
 
 - Added an optional `openBlockers` field to the TaskUpdate tool's `tool_use_result`: with agent teams on, the IDs of unfinished tasks that block the task it assigned or started
