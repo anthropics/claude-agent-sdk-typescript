@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.355
+
+- Updated to parity with Claude Code v2.1.355
+
 ## 0.3.354
 
 - Added `stoppedByMessage` to Grep and Glob output when a new message stops the search; `timedOut` is now also true for an interrupted search
