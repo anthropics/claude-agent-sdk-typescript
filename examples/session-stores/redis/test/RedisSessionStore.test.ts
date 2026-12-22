@@ -105,17 +105,13 @@ function makeMockRedis(): Redis {
         await api.srem(keys[1]!, String(args[0]))
         return 1
       }
-      const [entryKey, subkeysKey, sessionsKey] = keys as [
+      const [entryKey, subkeysKey, sessionsKey, ...subpathKeys] = keys as [
         string,
         string,
         string,
+        ...string[],
       ]
-      const subpaths = await api.smembers(subkeysKey)
-      await api.del(
-        entryKey,
-        subkeysKey,
-        ...subpaths.map(subpath => `${entryKey}:${subpath}`),
-      )
+      await api.del(entryKey, subkeysKey, ...subpathKeys)
       await api.zrem(sessionsKey, String(args[0]))
       return 1
     },

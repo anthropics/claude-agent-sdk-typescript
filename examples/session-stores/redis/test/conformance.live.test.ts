@@ -37,6 +37,7 @@ describe.skipIf(!url)('RedisSessionStore (live conformance)', () => {
       `>${password}`,
       `~${prefix}:*`,
       '+eval',
+      '+select',
       '+type',
       ...commands,
     )
@@ -126,6 +127,32 @@ describe.skipIf(!url)('RedisSessionStore (live conformance)', () => {
 
     await expect(store.delete(key)).rejects.toThrow('WRONGTYPE')
     expect(await store.load(key)).toEqual([entry])
+  })
+
+  test('main delete does not orphan a subpath added while it runs', async () => {
+    const prefix = `${root}:delete-race`
+    const key = { projectKey: 'p', sessionId: 's' }
+    const entry = { type: 'assistant' }
+    const writer = new RedisSessionStore({ client, prefix })
+    await writer.append(key, [entry])
+    await writer.append({ ...key, subpath: 'subagents/a' }, [entry])
+    let raced = false
+    const racingClient = {
+      eval: client.eval.bind(client),
+      async smembers(redisKey: string) {
+        const members = await client.smembers(redisKey)
+        if (!raced) {
+          raced = true
+          await writer.append({ ...key, subpath: 'subagents/b' }, [entry])
+        }
+        return members
+      },
+    } as unknown as Redis
+
+    await new RedisSessionStore({ client: racingClient, prefix }).delete(key)
+
+    expect(raced).toBe(true)
+    expect(await client.keys(`${prefix}:*`)).toEqual([])
   })
 
   test('append does not mutate when the session index cannot be updated', async () => {
@@ -220,9 +247,8 @@ describe.skipIf(!url)('RedisSessionStore (live conformance)', () => {
     ]
     const username = `${root.replace(/[^a-zA-Z0-9]/g, '')}${n++}`
     const password = 'review-password'
-    const permissions = '+eval +type +smembers +del +zrem'
     const selector = (keys: string[]) =>
-      `(${permissions} ${keys.map(redisKey => `~${redisKey}`).join(' ')})`
+      `(+del ${keys.map(redisKey => `~${redisKey}`).join(' ')})`
     await client.call(
       'ACL',
       'SETUSER',
@@ -230,7 +256,13 @@ describe.skipIf(!url)('RedisSessionStore (live conformance)', () => {
       'reset',
       'on',
       `>${password}`,
-      selector([...deleteKeys.slice(0, 1000), sessionsKey]),
+      `~${prefix}:*`,
+      '+eval',
+      '+select',
+      '+type',
+      '+smembers',
+      '+zrem',
+      selector(deleteKeys.slice(0, 1000)),
       selector(deleteKeys.slice(1000, 1002)),
       selector(deleteKeys.slice(1002)),
     )

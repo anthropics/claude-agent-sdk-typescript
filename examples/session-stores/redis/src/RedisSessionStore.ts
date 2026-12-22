@@ -16,6 +16,8 @@ export type RedisSessionStoreOptions = {
 const SUBKEYS = '__subkeys'
 /** Reserved sessionId sentinel for the per-project session index. */
 const SESSIONS = '__sessions'
+/** Attempts before delete() gives up on a subpath index that keeps changing. */
+const DELETE_ATTEMPTS = 3
 
 const APPEND_SCRIPT = `
 -- append
@@ -84,8 +86,18 @@ if not redis.acl_check_cmd('SMEMBERS', KEYS[2]) then
 end
 local subpaths = redis.call('SMEMBERS', KEYS[2])
 local delete_keys = {KEYS[1], KEYS[2]}
+local declared = {}
+for i = 4, #KEYS do
+  delete_keys[#delete_keys + 1] = KEYS[i]
+  declared[KEYS[i]] = true
+end
+if #subpaths ~= #KEYS - 3 then
+  return redis.error_reply('STALE subpath index changed during delete')
+end
 for i = 1, #subpaths do
-  delete_keys[#delete_keys + 1] = KEYS[1] .. ':' .. subpaths[i]
+  if not declared[KEYS[1] .. ':' .. subpaths[i]] then
+    return redis.error_reply('STALE subpath index changed during delete')
+  end
 end
 for i = 1, #delete_keys, 1000 do
   if not redis.acl_check_cmd('DEL', unpack(delete_keys, i, math.min(i + 999, #delete_keys))) then
@@ -205,14 +217,28 @@ export class RedisSessionStore implements SessionStore {
       )
       return
     }
-    await this.client.eval(
-      DELETE_SESSION_SCRIPT,
-      3,
-      this.entryKey(key),
-      this.subkeysKey(key),
-      this.sessionsKey(key.projectKey),
-      key.sessionId,
-    )
+    const subkeysKey = this.subkeysKey(key)
+    for (let attempt = 1; ; attempt++) {
+      // Declare every key the script deletes, so Redis Cluster rejects a
+      // half-migrated slot before the first DEL instead of partway through.
+      const subpaths = await this.client.smembers(subkeysKey)
+      try {
+        await this.client.eval(
+          DELETE_SESSION_SCRIPT,
+          3 + subpaths.length,
+          this.entryKey(key),
+          subkeysKey,
+          this.sessionsKey(key.projectKey),
+          ...subpaths.map(subpath => this.entryKey({ ...key, subpath })),
+          key.sessionId,
+        )
+        return
+      } catch (error) {
+        const stale =
+          error instanceof Error && error.message.startsWith('STALE ')
+        if (!stale || attempt === DELETE_ATTEMPTS) throw error
+      }
+    }
   }
 
   async listSubkeys(key: {
