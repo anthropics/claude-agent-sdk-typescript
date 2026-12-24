@@ -111,6 +111,11 @@ through the relevant items below.
 
 ### Redis
 
+- Requires Redis 7.0 or later: `append()` and `delete()` run Lua scripts that
+  call `redis.acl_check_cmd`.
+- Required ACL commands on the prefix's keys: `EVAL`, `TYPE`, `RPUSH`, `SADD`,
+  `ZADD`, `LRANGE`, `ZRANGE`, `SMEMBERS`, `SREM`, `ZREM`, `DEL`. Scripts run
+  with the caller's permissions, so `EVAL` alone is not enough.
 - Set `maxmemory-policy noeviction` (or use a dedicated DB) — eviction will
   silently drop session data.
 - Lists are unbounded; implement TTL via `EXPIRE` in a subclass if needed.
@@ -211,7 +216,7 @@ for await (const message of query({
 {prefix}:{projectKey}:__sessions              zset   — sessionId → mtime(ms)
 ```
 
-Each `append()` is an `RPUSH` plus an index update in a single `MULTI`;
+Each `append()` atomically checks key types, runs `RPUSH`, and updates the index;
 `load()` is `LRANGE 0 -1`.
 
 ### Live Redis end-to-end
