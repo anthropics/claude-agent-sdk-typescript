@@ -13,6 +13,11 @@ heavyweight optional dependencies. They are not part of the published
 repository's CI. Each adapter passes the 14-contract conformance suite in
 [`shared/conformance.ts`](shared/conformance.ts).
 
+The example code in this directory is licensed under the MIT License (as
+declared in each adapter's `package.json`), separately from the
+`@anthropic-ai/claude-agent-sdk` package, whose use remains subject to
+Anthropic's [Commercial Terms of Service](https://www.anthropic.com/legal/commercial-terms).
+
 | Adapter | Backend client | Unit tests | Live tests |
 | --- | --- | --- | --- |
 | [`s3/`](s3/) | `@aws-sdk/client-s3` | in-process mock | env-gated (`SESSION_STORE_S3_*`) |
