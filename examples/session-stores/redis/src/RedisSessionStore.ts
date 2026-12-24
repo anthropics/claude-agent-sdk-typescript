@@ -40,7 +40,8 @@ export class RedisSessionStore implements SessionStore {
   constructor(options: RedisSessionStoreOptions) {
     this.client = options.client
     // Normalize: non-empty prefix always ends in exactly one ':'; empty stays empty.
-    this.prefix = options.prefix ? options.prefix.replace(/:+$/, '') + ':' : ''
+    const trimmed = options.prefix?.replace(/:+$/, '') ?? ''
+    this.prefix = trimmed ? `${trimmed}:` : ''
   }
 
   /** Redis key for a transcript list (main or subpath). */
@@ -106,7 +107,7 @@ export class RedisSessionStore implements SessionStore {
   }
 
   async delete(key: SessionKey): Promise<void> {
-    if (key.subpath !== undefined) {
+    if (key.subpath) {
       // Targeted: remove just this subpath list and its index entry.
       await this.client
         .multi()
@@ -134,6 +135,11 @@ export class RedisSessionStore implements SessionStore {
     projectKey: string
     sessionId: string
   }): Promise<string[]> {
-    return this.client.smembers(this.subkeysKey(key))
+    const subkeys = await this.client.smembers(this.subkeysKey(key))
+    // Defense-in-depth (parity with S3SessionStore): drop '..'/'.'/'' segments.
+    return subkeys.filter(
+      sp =>
+        !sp.split('/').some(seg => seg === '..' || seg === '.' || seg === ''),
+    )
   }
 }
