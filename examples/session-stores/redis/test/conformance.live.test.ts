@@ -52,7 +52,7 @@ describe.skipIf(!url)('RedisSessionStore (live conformance)', () => {
     }
   }
 
-  test('append rejects Redis transaction command errors', async () => {
+  test('append rejects a wrong-type transcript key without indexing the session', async () => {
     const prefix = `${root}:errors`
     const store = new RedisSessionStore({ client, prefix })
     await client.set(`${prefix}:p:s`, 'wrong-type')
